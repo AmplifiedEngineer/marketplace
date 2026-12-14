@@ -1,6 +1,6 @@
 # Contributing
 
-This repository holds the `amplifiedengineer` marketplace listing. The `playbook` plugin, its docs and its checks live in [amplifiedengineer/playbook](https://github.com/amplifiedengineer/playbook), under `plugins/playbook`. Send plugin changes there.
+This repository holds the `amplifiedengineer` marketplace listing. The `playbook` plugin, its docs and its checks live in [amplifiedengineer/playbook](https://github.com/amplifiedengineer/playbook), under `plugins/playbook`. The `ae` plugin lives in [amplifiedengineer/skills](https://github.com/amplifiedengineer/skills), under `plugins/ae`. Send plugin changes to the plugin's repository.
 
 ## Where things go
 
@@ -9,6 +9,7 @@ This repository holds the `amplifiedengineer` marketplace listing. The `playbook
 | The marketplace listing | `.claude-plugin/marketplace.json` |
 | The check on the listing | `shell/check-marketplace.sh` |
 | A skill, command, agent or output style | `plugins/playbook/` in the playbook repository |
+| An `ae` skill or agent | `plugins/ae/` in the skills repository |
 
 ## Checks
 
