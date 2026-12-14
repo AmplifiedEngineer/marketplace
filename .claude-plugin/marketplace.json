@@ -23,6 +23,22 @@
         "name": "Igor Santos",
         "email": "2278164+igorjs@users.noreply.github.com"
       }
+    },
+    {
+      "name": "ae",
+      "description": "Agent Skills for planning, implementing, researching, reviewing, auditing, debugging and fixing code, plus commit, pull request and handoff skills and their subagents, for Claude Code and Codex.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/amplifiedengineer/skills.git",
+        "path": "plugins/ae"
+      },
+      "category": "workflow",
+      "homepage": "https://github.com/amplifiedengineer/skills",
+      "license": "Apache-2.0",
+      "author": {
+        "name": "Igor Santos",
+        "email": "2278164+igorjs@users.noreply.github.com"
+      }
     }
   ],
   "metadata": {

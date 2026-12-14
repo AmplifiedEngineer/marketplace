@@ -11,7 +11,14 @@ The `playbook` entry in `.claude-plugin/marketplace.json` is a `git-subdir` sour
 
 The binary and the plugin share one version line. A pinned plugin always matches a released binary.
 
-## Releases move the pin
+The `ae` entry is a `git-subdir` source with no `ref`:
+
+- `url`: `https://github.com/amplifiedengineer/skills.git`
+- `path`: `plugins/ae`
+
+With no `ref`, Claude Code installs `ae` from the default branch of the skills repository. A merge there that changes a skill or an agent releases a new version in both plugin manifests, and Claude Code updates the plugin when that version changes. No pull request here moves it.
+
+## Releases move the playbook pin
 
 1. The playbook release workflow publishes and verifies `vX.Y.Z`.
 2. It opens a `release/vX.Y.Z` pull request here from the `igorjs[bot]` app and turns on auto-merge.
