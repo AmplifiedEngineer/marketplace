@@ -13,13 +13,18 @@
 # playbook release or a newer tag, which a release PR carries. It may pin the
 # previous release for GRACE_SECONDS after the latest one, while the release
 # workflow opens the pin PR. Set OFFLINE=1 to skip the lookups.
-# MARKETPLACE_JSON checks another file. PLAYBOOK_LATEST_TAG and
-# PLAYBOOK_LATEST_AGE_SECONDS replace the release lookup, which the tests use.
+# The Codex listing has the same name, and each plugin in it has the same
+# source as its Claude Code entry, so the checks above cover it too.
+# MARKETPLACE_JSON and CODEX_MARKETPLACE_JSON check other files.
+# PLAYBOOK_LATEST_TAG and PLAYBOOK_LATEST_AGE_SECONDS replace the release
+# lookup, which the tests use.
 set -u
 PLAYBOOK_REPO="amplifiedengineer/playbook"
+MARKETPLACE_NAME="amplifiedengineer"
 GRACE_SECONDS=3600
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MKT="${MARKETPLACE_JSON:-$ROOT/.claude-plugin/marketplace.json}"
+CODEX_MKT="${CODEX_MARKETPLACE_JSON:-$ROOT/.agents/plugins/marketplace.json}"
 fail=0
 bad() { echo "FAIL $*"; fail=1; }
 # check_latest_pin NAME REF: fail when REF is older than the latest release.
@@ -47,10 +52,10 @@ check_latest_pin() {
   fi
 }
 jq empty "$MKT" 2>/dev/null || { echo "FAIL: marketplace.json is not valid JSON"; exit 1; }
-if [ "$(jq -r '.name' "$MKT")" = "amplifiedengineer" ]; then
-  echo "PASS name is amplifiedengineer"
+if [ "$(jq -r '.name' "$MKT")" = "$MARKETPLACE_NAME" ]; then
+  echo "PASS name is $MARKETPLACE_NAME"
 else
-  bad "name must be amplifiedengineer"
+  bad "name must be $MARKETPLACE_NAME"
 fi
 mversion=$(jq -r '.metadata.version // empty' "$MKT")
 if [ -n "$mversion" ] && ! [[ "$mversion" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -116,4 +121,25 @@ while [ "$i" -lt "$n" ]; do
     fi
   fi
 done
+if ! jq empty "$CODEX_MKT" 2>/dev/null; then
+  bad "the Codex listing ${CODEX_MKT#"$ROOT"/} is missing or not valid JSON"
+  exit "$fail"
+fi
+if [ "$(jq -r '.name' "$CODEX_MKT")" = "$MARKETPLACE_NAME" ]; then
+  echo "PASS the Codex listing name is $MARKETPLACE_NAME"
+else
+  bad "the Codex listing name must be $MARKETPLACE_NAME"
+fi
+[ "$(jq '.plugins | length' "$CODEX_MKT")" -ge 1 ] || bad "the Codex listing lists no plugin"
+while IFS= read -r name; do
+  codex_src=$(jq -cS --arg n "$name" '.plugins[] | select(.name == $n) | .source' "$CODEX_MKT")
+  claude_src=$(jq -cS --arg n "$name" '.plugins[] | select(.name == $n) | .source' "$MKT")
+  if [ -z "$claude_src" ]; then
+    bad "$name is in the Codex listing but not in the Claude Code listing"
+  elif [ "$codex_src" != "$claude_src" ]; then
+    bad "$name has a different source in the Codex listing ($codex_src) than in the Claude Code listing ($claude_src)"
+  else
+    echo "PASS $name has the same source for Codex and Claude Code"
+  fi
+done < <(jq -r '.plugins[].name' "$CODEX_MKT")
 exit "$fail"

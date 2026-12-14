@@ -6,7 +6,8 @@ This repository holds the `amplifiedengineer` marketplace listing. The `playbook
 
 | You change | Edit |
 |---|---|
-| The marketplace listing | `.claude-plugin/marketplace.json` |
+| The Claude Code listing | `.claude-plugin/marketplace.json` |
+| The Codex listing | `.agents/plugins/marketplace.json`, with the same source as the Claude Code entry |
 | The check on the listing | `shell/check-marketplace.sh` |
 | A skill, command, agent or output style | `plugins/playbook/` in the playbook repository |
 | An `ae` skill or agent | `plugins/ae/` in the skills repository |
