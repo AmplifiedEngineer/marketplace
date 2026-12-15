@@ -17,12 +17,14 @@
 >
 > If the retired hooks plugin is still installed, run `claude plugin uninstall playbook-hooks@pragmatic-engineer`.
 
-The `amplifiedengineer` plugin marketplace for Claude Code. It lists two plugins:
+The `amplifiedengineer` plugin marketplace for Claude Code and Codex. Claude Code lists two plugins:
 
 - `playbook` lives in [amplifiedengineer/playbook](https://github.com/amplifiedengineer/playbook) under `plugins/playbook`, next to the `playbook` binary.
 - `ae` lives in [amplifiedengineer/skills](https://github.com/amplifiedengineer/skills) under `plugins/ae`. It holds Agent Skills for Claude Code and Codex.
 
-This repository holds only the listing and the checks on it.
+Codex lists `ae` only. Playbook reaches Codex through `playbook skills sync`, not through a plugin.
+
+This repository holds only the listings and the checks on them.
 
 The listing needs Claude Code 2.1.77 or later, which serves `git-subdir` plugins from a monorepo without cache collisions. With git older than 2.39 (for example Ubuntu 22.04), use Claude Code 2.1.288 or later.
 
@@ -35,6 +37,15 @@ claude plugin install ae@amplifiedengineer
 ```
 
 Install one or both. If you already added the marketplace, run only the install line. Each plugin works on its own. The `playbook` binary is optional, and it adds hooks and a launcher to the `playbook` plugin only.
+
+Codex:
+
+```sh
+codex plugin marketplace add amplifiedengineer/marketplace
+codex plugin add ae@amplifiedengineer
+```
+
+If you added `amplifiedengineer/skills` as a Codex marketplace before, run `codex plugin marketplace remove amplifiedengineer` first. Both have the same name.
 
 ## Install the binary
 

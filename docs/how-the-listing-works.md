@@ -18,6 +18,8 @@ The `ae` entry is a `git-subdir` source with no `ref`:
 
 With no `ref`, Claude Code installs `ae` from the default branch of the skills repository. A merge there that changes a skill or an agent releases a new version in both plugin manifests, and Claude Code updates the plugin when that version changes. No pull request here moves it.
 
+`.agents/plugins/marketplace.json` is the Codex listing. It lists only `ae`, with the same source as the Claude Code entry, plus the `policy` and `category` fields Codex reads. Codex installs `ae` from the default branch too.
+
 ## Releases move the playbook pin
 
 1. The playbook release workflow publishes and verifies `vX.Y.Z`.
@@ -54,6 +56,8 @@ The tag and release of the bad version stay as they are.
 - The manifest at that path, at the `ref` or else on the default branch, has the same plugin name.
 - With a `ref`, the manifest carries the tag's version.
 - `metadata.version`, when set, is `MAJOR.MINOR.PATCH` and matches the `playbook` `ref`.
+
+- The Codex listing exists, has the same name, and gives each plugin the same source as its Claude Code entry.
 
 It looks the manifest up with `gh`. Set `OFFLINE=1` to skip the lookup.
 

@@ -49,6 +49,39 @@ case_ "a pin older than a release that is minutes old" pass "$(set_pin v1.2.2)" 
 case_ "a pin ten patches ahead compares as a number" pass "$(set_pin v1.2.10)" "$latest_tag"
 case_ "a latest tag that is not a release tag" fail "$(set_pin v1.2.3)" "latest"
 
+# codex_case NAME WANT(pass|fail) JQ_FILTER: edits a copy of the Codex listing.
+codex_case() {
+  local name="$1" want="$2" got=pass
+  jq "$3" "$ROOT/.agents/plugins/marketplace.json" >"$work/codex.json"
+  OFFLINE=1 CODEX_MARKETPLACE_JSON="$work/codex.json" "$ROOT/shell/check-marketplace.sh" >"$work/out" 2>&1 || got=fail
+  if [ "$got" = "$want" ]; then
+    echo "PASS $name"
+  else
+    echo "FAIL $name: wanted $want, got $got"
+    cat "$work/out"
+    failures=$((failures + 1))
+  fi
+}
+
+ae_src='(.plugins[] | select(.name == "ae") | .source)'
+codex_case "the Codex listing as it is" pass '.'
+codex_case "a Codex listing with another name" fail '.name = "pragmatic-engineer"'
+codex_case "a Codex listing with no plugin" fail '.plugins = []'
+codex_case "a Codex source with another path" fail "$ae_src.path = \"plugins/other\""
+codex_case "a Codex source with a ref the Claude Code entry lacks" fail "$ae_src.ref = \"v1.0.0\""
+codex_case "a Codex plugin missing from the Claude Code listing" fail '.plugins[0].name = "other"'
+
+if OFFLINE=1 CODEX_MARKETPLACE_JSON="$work/missing.json" "$ROOT/shell/check-marketplace.sh" >"$work/out" 2>&1; then
+  echo "FAIL a missing Codex listing: wanted fail, got pass"
+  failures=$((failures + 1))
+elif grep -q 'Codex listing .* is missing or not valid JSON' "$work/out"; then
+  echo "PASS a missing Codex listing"
+else
+  echo "FAIL a missing Codex listing: failed without the missing-file message"
+  cat "$work/out"
+  failures=$((failures + 1))
+fi
+
 if [ "$failures" -ne 0 ]; then
   echo "$failures failed"
   exit 1
