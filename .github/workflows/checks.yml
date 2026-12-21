@@ -44,6 +44,9 @@ jobs:
       - name: Test the listing check
         run: shell/check-marketplace.test.sh
 
+      - name: Test the rerun rules
+        run: shell/ci-should-rerun.test.sh
+
   checks:
     strategy:
       fail-fast: false
