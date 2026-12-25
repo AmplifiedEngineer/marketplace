@@ -1,9 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# Templated by repo-config/modules/hardened-repo/main.tf (variable
-# manage_workflow_commitlint). Direct edits in the consuming repo are
-# overwritten on the next `terraform apply` against repo-config.
-#
 # Validates that the PR title follows Conventional Commits format.
 # This matters because squash-merge uses the PR title as the commit
 # message on main, which feeds the changelog generation in release.yml.
@@ -20,11 +16,16 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: commitlint-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   commitlint:
+    name: commitlint
     runs-on: ubuntu-latest
     permissions:
-      pull-requests: read
+      pull-requests: read # reads the title
     steps:
       - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:

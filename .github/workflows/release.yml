@@ -2,8 +2,8 @@ name: release
 
 # The playbook release workflow opens release/vX.Y.Z here, which pins the
 # playbook entry to the tag vX.Y.Z (ADR 0039 in amplifiedengineer/playbook).
-# When that pull request merges, this workflow tags the merge commit vX.Y.Z and
-# publishes a release with the notes "playbook vA -> vB". The tag ruleset lets
+# When that pull request merges and CI is green on the merge commit, this
+# workflow tags it vX.Y.Z and publishes a release with the notes "playbook vA -> vB". The tag ruleset lets
 # only the igorjs app create v tags, so the job mints an app token from the
 # organization secrets. Without them it stops with a notice, and the playbook
 # release workflow tags and releases through the API instead. Running it again
@@ -18,6 +18,10 @@ permissions:
 
 jobs:
   tag:
+    name: tag
+    environment:
+      name: cicd
+      deployment: false
     # Only a merged pull request from the app, on a release branch of this
     # repository.
     if: >-
@@ -26,7 +30,7 @@ jobs:
       && startsWith(github.event.pull_request.head.ref, 'release/v')
       && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 75
     # On the job, so only release runs queue here and a closed pull request
     # of another kind cannot cancel a pending one.
     concurrency:
@@ -39,6 +43,11 @@ jobs:
           allowed-endpoints: >
             api.github.com:443
             github.com:443
+
+      # GitHub refuses the tag until release-gate passed on the merge commit.
+      - uses: AmplifiedEngineer/workflows/ci/await-check@d9dac8093f9e8e6bc959db222c255e10840cc61c # v0.8.0
+        with:
+          sha: ${{ github.event.pull_request.merge_commit_sha }}
 
       # Read through env, so the values never appear in the script.
       - name: Check for the app credentials

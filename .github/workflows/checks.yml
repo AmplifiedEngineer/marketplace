@@ -9,17 +9,20 @@ on:
     - cron: "17 6 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  group: checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  # A push to main always finishes, so main always has a full result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:
+    name: validate
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
@@ -44,20 +47,14 @@ jobs:
       - name: Test the listing check
         run: shell/check-marketplace.test.sh
 
-      - name: Test the rerun rules
-        run: shell/ci-should-rerun.test.sh
-
   checks:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    name: checks (ubuntu-latest)
+    runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        # Linux-only action; it self-skips on macOS with a confusing warning.
-        if: runner.os == 'Linux'
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -68,9 +65,76 @@ jobs:
         with:
           persist-credentials: false
 
-      # Runs the shape checks on both systems. The lookup on the remote runs in
-      # the validate job.
+      # Only the shape checks. The lookup on the remote runs in the validate job.
       - name: Check the marketplace listing shape
         env:
           OFFLINE: "1"
         run: shell/check-marketplace.sh
+
+  # Apart from the Linux job, so that a missing macOS runner does not block a merge.
+  checks-macos:
+    name: checks (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Only the shape checks. The lookup on the remote runs in the validate job.
+      - name: Check the marketplace listing shape
+        env:
+          OFFLINE: "1"
+        run: shell/check-marketplace.sh
+
+  betterleaks:
+    name: betterleaks
+    permissions:
+      contents: read
+    uses: $/.github/workflows/betterleaks.yml
+
+  license:
+    name: license
+    permissions:
+      contents: read
+    uses: $/.github/workflows/license.yml
+
+  osv-scan:
+    name: osv-scan
+    permissions:
+      contents: read
+    uses: $/.github/workflows/osv-scan.yml
+
+  zizmor:
+    name: zizmor
+    permissions:
+      contents: read
+    uses: AmplifiedEngineer/workflows/.github/workflows/zizmor.yml@d9dac8093f9e8e6bc959db222c255e10840cc61c # v0.8.0
+
+  # Both gates need always(): a failed job would skip them, and GitHub counts a skipped check as
+  # passed.
+  pr-gate:
+    name: pr-gate
+    if: always()
+    needs: [validate, checks, betterleaks, license, zizmor]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: AmplifiedEngineer/workflows/ci/gate@d9dac8093f9e8e6bc959db222c255e10840cc61c # v0.8.0
+        with:
+          needs: ${{ toJSON(needs) }}
+
+  release-gate:
+    name: ${{ github.ref == 'refs/heads/main' && 'release-gate' || 'release-gate (preview)' }}
+    if: always()
+    needs: [validate, checks, betterleaks, license, zizmor, osv-scan, checks-macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: AmplifiedEngineer/workflows/ci/gate@d9dac8093f9e8e6bc959db222c255e10840cc61c # v0.8.0
+        with:
+          needs: ${{ toJSON(needs) }}

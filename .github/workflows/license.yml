@@ -1,6 +1,4 @@
 # SPDX-License-Identifier: Apache-2.0
-# Managed by github.com/igorjs-iac/repo-config
-#
 # License compliance gate. Two checks land here:
 #
 #   1. SPDX-License-Identifier headers. Every source file in the repo
@@ -30,21 +28,18 @@
 name: license
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_call:
 
 permissions: {}
-
-concurrency:
-  group: license-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   license:
     name: spdx
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: license-${{ github.run_id }}
+      cancel-in-progress: false
     permissions:
       contents: read
     steps:
@@ -68,6 +63,8 @@ jobs:
             files.pythonhosted.org:443
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: SPDX headers present on every source file
         run: |
