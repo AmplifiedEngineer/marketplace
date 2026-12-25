@@ -1,9 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# Templated by repo-config/modules/hardened-repo/main.tf (variable
-# manage_workflow_dependency_review). Direct edits in the consuming repo
-# are overwritten on the next `terraform apply` against repo-config.
-#
 # Checks every PR for new dependencies that carry known CVEs in the GitHub
 # Advisory Database. Complements osv-scan (which runs on push to main) by
 # blocking vulnerable dependencies BEFORE they are merged.
@@ -19,12 +15,17 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: dependency-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   review:
+    name: review
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write
+      pull-requests: write # comments when a check fails
     steps:
       - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
@@ -37,6 +38,8 @@ jobs:
             api.securityscorecards.dev:443
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:

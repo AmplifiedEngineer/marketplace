@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: Apache-2.0
-# Managed by github.com/igorjs-iac/repo-config
 name: OpenSSF Scorecard
 
 # Publishes the project's OpenSSF Scorecard rating (binary-artifacts,
@@ -18,19 +17,24 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions: read-all
+permissions: {}
+
+concurrency:
+  group: scorecard
+  cancel-in-progress: false
 
 jobs:
   analysis:
+    name: analysis
     runs-on: ubuntu-latest
     permissions:
       # Required by scorecard-action; scoped per job rather than
       # workflow-wide so the schedule trigger doesn't inherit
       # write access on unrelated runs.
-      security-events: write
-      id-token: write
+      security-events: write # scorecard-action asks for it
+      id-token: write # signs the published result
       contents: read
-      actions: read
+      actions: read # reads the workflow runs
     steps:
       - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:

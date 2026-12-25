@@ -1,6 +1,4 @@
 # SPDX-License-Identifier: Apache-2.0
-# Managed by github.com/igorjs-iac/repo-config
-#
 # OSV-Scanner: cross-language vulnerability scan against the GitHub
 # Advisory Database. Auto-detects package manifests at the repo root
 # (Cargo.lock, package-lock.json, requirements.txt, go.sum, etc.) and
@@ -13,25 +11,19 @@
 name: osv-scan
 
 on:
-  pull_request:
-  push:
-    branches: [main]
-  schedule:
-    - cron: "0 4 * * 1"  # weekly Monday 04:00 UTC
-  workflow_dispatch:
+  workflow_call:
 
 permissions: {}
 
-concurrency:
-  group: osv-scan-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   scan:
+    name: scan
     runs-on: ubuntu-latest
+    concurrency:
+      group: scan-${{ github.run_id }}
+      cancel-in-progress: false
     permissions:
       contents: read
-      security-events: write  # upload SARIF
     steps:
       - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
@@ -56,6 +48,8 @@ jobs:
             results-receiver.actions.githubusercontent.com:443
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
         with:
