@@ -1,22 +1,5 @@
 # marketplace
 
-> **Renamed.** The GitHub organization was `pragmatic-engineer`. It is now `amplifiedengineer`. The marketplace was renamed too. It is now `amplifiedengineer`. The plugin id `playbook@pragmatic-engineer` is now `playbook@amplifiedengineer`.
->
-> An install you already have on the old id keeps working. It keeps updating until you move. New installs use the new id.
->
-> To move, update the `playbook` binary first. The next release after v0.41.0 is the first that knows both ids. v0.41.0 and older know only the old name. Then run these commands:
->
-> ```sh
-> claude plugin uninstall playbook@pragmatic-engineer
-> claude plugin marketplace remove pragmatic-engineer
-> claude plugin marketplace add amplifiedengineer/marketplace
-> claude plugin install playbook@amplifiedengineer
-> ```
->
-> Removing the old marketplace deletes the old plugin's cache and plugin data. Your playbook data in `~/.config/playbook` stays.
->
-> If the retired hooks plugin is still installed, run `claude plugin uninstall playbook-hooks@pragmatic-engineer`.
-
 The `amplifiedengineer` plugin marketplace for Claude Code and Codex. Claude Code lists two plugins:
 
 - `playbook` lives in [amplifiedengineer/playbook](https://github.com/amplifiedengineer/playbook) under `plugins/playbook`, next to the `playbook` binary.
