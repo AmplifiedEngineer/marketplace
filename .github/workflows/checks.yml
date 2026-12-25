@@ -72,8 +72,10 @@ jobs:
         run: shell/check-marketplace.sh
 
   # Apart from the Linux job, so that a missing macOS runner does not block a merge.
+  # Not in the merge queue: the push to main runs it right after, and macOS runners are scarce.
   checks-macos:
     name: checks (macos-latest)
+    if: github.event_name != 'merge_group'
     runs-on: macos-latest
     timeout-minutes: 10
     permissions:
@@ -138,3 +140,4 @@ jobs:
       - uses: AmplifiedEngineer/workflows/ci/gate@6631d8c62948fc84c05b8777f963c8fa304c56f3 # v0.8.4
         with:
           needs: ${{ toJSON(needs) }}
+          allow-skipped: ${{ github.ref != 'refs/heads/main' }}
