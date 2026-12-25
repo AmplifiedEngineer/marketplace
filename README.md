@@ -41,7 +41,7 @@ playbook setup
 
 Homebrew 6.0.0 and later asks you to trust non-official taps. Installing a fully qualified name, as above, trusts only that formula.
 
-The install records that trust, so a later `brew upgrade playbook` works by short name. To install by short name without the full name first, run `brew tap amplifiedengineer/tap`, then `brew trust --formula amplifiedengineer/tap/playbook`. For `pbtop`, trust `amplifiedengineer/tap/pbtop`.
+The install records that trust, so a later `brew upgrade playbook` works by short name. To install by short name without the full name first, run `brew tap amplifiedengineer/tap`, then `brew trust --formula amplifiedengineer/tap/playbook`.
 
 The broader option is `brew trust amplifiedengineer/tap`. It covers every current and future formula in the tap.
 
