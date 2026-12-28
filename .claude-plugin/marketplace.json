@@ -14,7 +14,7 @@
         "source": "git-subdir",
         "url": "https://github.com/amplifiedengineer/playbook.git",
         "path": "plugins/playbook",
-        "ref": "v0.45.0"
+        "ref": "v0.46.0"
       },
       "category": "workflow",
       "homepage": "https://github.com/amplifiedengineer/playbook",
@@ -42,6 +42,6 @@
     }
   ],
   "metadata": {
-    "version": "0.45.0"
+    "version": "0.46.0"
   }
 }
